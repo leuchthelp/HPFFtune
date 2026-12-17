@@ -163,7 +163,7 @@ def setup(
             renameables[f"values_{idx}"] = name
 
         tmp = tmp.rename(columns=renameables)
-        tmp.to_json("sample-data/trials.json", orient="records")
+        tmp.to_json("sample-data/metric-trials.json", orient="records")
 
 
 def sampler_test(
@@ -182,64 +182,64 @@ def sampler_test(
     )
     y: pd.Series = X.reset_index(drop=True)[target]
 
-    # datasets: list[Data] = [
-    #     {
-    #         "train": (X, pd.Series()),
-    #         "path": "sqlite:///samplers.sqlite3",
-    #     },
-    # ]
+    datasets: list[Data] = [
+        {
+            "train": (X, pd.Series()),
+            "path": "sqlite:///samplers.sqlite3",
+        },
+    ]
 
-    # sampler = optunahub.load_module("samplers/auto_sampler").AutoSampler(seed=10)
-    # avail_samplers = get_metadata(samplers)
+    sampler = optunahub.load_module("samplers/auto_sampler").AutoSampler(seed=10)
+    avail_samplers = get_metadata(samplers)
 
-    # scorings: dict[str, StudyDirection] = {
-    #     target: StudyDirection.MAXIMIZE,
-    # }
-    # sampler_trial_args = list(
-    #     product([sampler], avail_samplers.items(), [scorings], [{}], datasets)
-    # )
+    scorings: dict[str, StudyDirection] = {
+        target: StudyDirection.MAXIMIZE,
+    }
+    sampler_trial_args = list(
+        product([sampler], avail_samplers.items(), [scorings], [{}], datasets)
+    )
 
-    # studies: list[optuna.Study] = []
-    # for trial in sampler_trial_args:
-    #     studies.append(
-    #         create_study_trial(trial[0], trial[1], trial[2], trial[3], trial[4])
-    #     )
+    studies: list[optuna.Study] = []
+    for trial in sampler_trial_args:
+        studies.append(
+            create_study_trial(trial[0], trial[1], trial[2], trial[3], trial[4])
+        )
 
-    # if just_export is False:
-    #     processes = 4
-    #     cpu_count = os.cpu_count()
-    #     n_jobs = (
-    #         None  # if cpu_count is None else (cpu_count - processes - 1) / processes
-    #     )
-    #     sampler_trial_args = product(
-    #         [n_jobs],
-    #         avail_samplers.items(),
-    #         [scorings],
-    #         [{}],
-    #         datasets,
-    #     )
+    if just_export is False:
+        processes = 4
+        cpu_count = os.cpu_count()
+        n_jobs = (
+            None  # if cpu_count is None else (cpu_count - processes - 1) / processes
+        )
+        sampler_trial_args = product(
+            [n_jobs],
+            avail_samplers.items(),
+            [scorings],
+            [{}],
+            datasets,
+        )
 
-    #     sampler_trial_args = list(zip(sampler_trial_args, studies))
+        sampler_trial_args = list(zip(sampler_trial_args, studies))
 
-    #     pool = ProcessPool(processes=processes)
-    #     logger.info(f"Running Sampler trials with the following directives: {scorings}")
-    #     start = time.monotonic()
-    #     for _ in pool.uimap(run_study_sampler_trial, sampler_trial_args):
-    #         pass
-    #     logger.info(f"Finished Sampler trials in {time.monotonic() - start} seconds")
-    # else:
-    #     df_studies = [study.trials_dataframe() for study in studies]
-    #     tmp = pd.concat(df_studies)
+        pool = ProcessPool(processes=processes)
+        logger.info(f"Running Sampler trials with the following directives: {scorings}")
+        start = time.monotonic()
+        for _ in pool.uimap(run_study_sampler_trial, sampler_trial_args):
+            pass
+        logger.info(f"Finished Sampler trials in {time.monotonic() - start} seconds")
+    else:
+        df_studies = [study.trials_dataframe() for study in studies]
+        tmp = pd.concat(df_studies)
 
-    #     new_names = list(scorings.keys())
+        new_names = list(scorings.keys())
 
-    #     renameables: dict[str, str] = {}
+        renameables: dict[str, str] = {}
 
-    #     for idx, name in enumerate(new_names):
-    #         renameables[f"values_{idx}"] = name
+        for idx, name in enumerate(new_names):
+            renameables[f"values_{idx}"] = name
 
-    #     tmp = tmp.rename(columns=renameables)
-    #     tmp.to_json("sample-data/sampler-trials.json", orient="records")
+        tmp = tmp.rename(columns=renameables)
+        tmp.to_json("sample-data/sampler-trials.json", orient="records")
 
     #
     #
@@ -308,4 +308,4 @@ def sampler_test(
             renameables[f"values_{idx}"] = name
 
         tmp = tmp.rename(columns=renameables)
-        tmp.to_json("sample-data/sampler-trials.json", orient="records")
+        tmp.to_json("sample-data/sampler_comb-trials.json", orient="records")

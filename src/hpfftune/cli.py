@@ -23,7 +23,7 @@ logger.setLevel(logging.INFO)
 
 
 def cli(ds_path: Path | None = None, target: str | None = None):
-    ds_path = Path("sample-data/results.nc")
+    ds_path = Path("sample-data/results-old.nc")
     target = "throughput_all_combined"
 
     dt: xr.DataTree = xr.open_datatree(ds_path)
@@ -64,6 +64,7 @@ def cli(ds_path: Path | None = None, target: str | None = None):
         "access_kind",
         "unit_var",
         "unit_chunk",
+        "stripe_count",
     ]
 
     numerical_columns_subset = [
@@ -74,7 +75,8 @@ def cli(ds_path: Path | None = None, target: str | None = None):
         "total_filesize",
         "filesize_per_var",
         "filesize_per_chunk",
+        "stripe_size",
     ]
 
-    # setup(tmp, target, categorical_columns_subset, numerical_columns_subset)
-    sampler_test(tmp, target, categorical_columns_subset, numerical_columns_subset)
+    setup(tmp, target, categorical_columns_subset, numerical_columns_subset, True)
+    sampler_test(tmp, target, categorical_columns_subset, numerical_columns_subset, True)

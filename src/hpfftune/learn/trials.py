@@ -1,7 +1,6 @@
 import logging
 import time
 from collections.abc import Callable
-from itertools import product
 from typing import Any
 
 import numpy as np
